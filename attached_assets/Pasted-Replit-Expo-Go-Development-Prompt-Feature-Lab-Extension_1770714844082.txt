@@ -1,0 +1,1396 @@
+Replit Expo Go Development Prompt - Feature Lab Extension
+NeuroNest Feature Playground: Interactive Accessibility Testing Lab
+🎯 Project Extension Brief
+Add an Interactive Feature Playground/Lab to the existing NeuroNest app where users can experiment with individual accessibility features in a safe, guided environment. Each feature includes live demos, instant feedback, and personalized comfort ratings to help users discover what works best for them.
+
+🧪 Core Concept: The Feature Lab
+Purpose
+
+Allow users to try before they commit to accessibility settings
+Provide isolated testing of individual features
+Collect comfort ratings to suggest optimal presets
+Create a judgment-free experimentation space
+
+Lab Philosophy
+"Try → Feel → Save → Use"
+
+Not a settings dump — a guided discovery experience.
+
+📱 New Screen: Feature Playground
+Screen Structure
+┌─────────────────────────────────────┐
+│  [← Back]    🧪 Feature Lab         │
+├─────────────────────────────────────┤
+│                                     │
+│  Discover what works for you        │
+│  Try each feature below             │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│  ┌──────────── ADHD ─────────────┐ │
+│  │                                │ │
+│  │  🎯 One-Task Reveal        ⓘ  │ │
+│  │  See one step at a time        │ │
+│  │                                │ │
+│  │  [  Try It  ]  [Rate: ☆☆☆☆☆] │ │
+│  └────────────────────────────────┘ │
+│                                     │
+│  ┌────────── Dyslexia ───────────┐ │
+│  │  📖 Font Switcher          ⓘ  │ │
+│  │  ...                           │ │
+│  └────────────────────────────────┘ │
+│                                     │
+└─────────────────────────────────────┘
+Navigation Flow
+Home → Feature Lab → Individual Feature Demo → Rate → Save/Discard
+                  → Try Another → ...
+                  → Save All Favorites as Preset
+
+🎨 Feature Card Component (Collapsed State)
+jsx<FeatureCard
+  category="ADHD"
+  icon="🎯"
+  title="One-Task Reveal"
+  description="See one step at a time"
+  comfortRating={userRatings.oneTaskReveal}
+  onPress={() => navigateToDemo('oneTaskReveal')}
+/>
+
+Design Specs:
+┌────────────────────────────────────┐
+│ 🎯  One-Task Reveal            ⓘ  │  ← Icon + Title + Info button
+│ See one step at a time             │  ← Description (gray, 18px)
+│                                    │
+│ [     Try It     ]  [★★★☆☆]      │  ← Action + Rating
+└────────────────────────────────────┘
+
+Dimensions:
+- Height: 120px
+- Border: 2px solid #E0E0E0
+- Border Radius: 16px
+- Padding: 20px
+- Margin: 12px vertical
+```
+
+---
+
+## 🧩 Feature Demo Screen Template
+
+### Standard Demo Layout
+```
+┌─────────────────────────────────────┐
+│  [← Back]                      [?]  │  ← Back + Help
+├─────────────────────────────────────┤
+│                                     │
+│  🎯 One-Task Reveal                 │  ← Feature title (28px)
+│                                     │
+│  Shows content one step at a        │  ← Short explainer (20px)
+│  time to reduce overwhelm           │
+│                                     │
+├────────── CONTROLS ─────────────────┤
+│                                     │
+│  Reveal Speed                       │
+│  ○ Instant  ○ Fade  ● Slide        │  ← Radio buttons (large)
+│                                     │
+│  Auto-advance                       │
+│  [        OFF        ]              │  ← Toggle (80px height)
+│                                     │
+├────────── TRY IT ───────────────────┤
+│                                     │
+│  ┌───────────────────────────────┐ │
+│  │                               │ │
+│  │   [Live Demo Area]            │ │  ← Interactive sample
+│  │                               │ │
+│  │   Step 1: Welcome             │ │
+│  │   [Reveal Next →]             │ │
+│  │                               │ │
+│  └───────────────────────────────┘ │
+│                                     │
+├────────── COMPARE ──────────────────┤
+│                                     │
+│  Before          vs      After      │
+│  ┌────────┐           ┌────────┐   │
+│  │All text│           │Step 1  │   │  ← Side-by-side
+│  │visible │           │only    │   │
+│  └────────┘           └────────┘   │
+│                                     │
+├────────── RATING ───────────────────┤
+│                                     │
+│  How comfortable is this?           │
+│  ☆  ☆  ☆  ☆  ☆                     │  ← Large tappable stars
+│  (Tap to rate)                      │
+│                                     │
+│  [  Save & Use This  ]              │  ← Primary action
+│  [  Try Another      ]              │  ← Secondary
+│                                     │
+└─────────────────────────────────────┘
+
+🎯 Feature Implementation Specs
+1️⃣ ADHD Features
+A. One-Task Reveal (Progressive Disclosure)
+javascriptComponent: <OneTaskRevealDemo />
+
+State:
+- currentStep: number
+- revealMode: 'instant' | 'fade' | 'slide'
+- autoAdvance: boolean
+- steps: string[]
+
+Demo Content:
+steps = [
+  "Step 1: Open the app",
+  "Step 2: Tap the button",
+  "Step 3: Read the message",
+  "Step 4: Complete!"
+]
+
+Animation Logic:
+if (revealMode === 'instant') {
+  // No animation
+  setVisibleSteps([...steps.slice(0, currentStep + 1)])
+}
+if (revealMode === 'fade') {
+  Animated.timing(opacity, {
+    toValue: 1,
+    duration: 400,
+    useNativeDriver: true
+  }).start()
+}
+if (revealMode === 'slide') {
+  Animated.timing(translateY, {
+    toValue: 0,
+    duration: 300,
+    useNativeDriver: true
+  }).start()
+}
+
+Controls:
+- Radio buttons for reveal mode
+- Toggle for auto-advance
+- Number input for auto-advance delay (5-30 seconds)
+B. Adjustable Pacing Slider
+javascriptComponent: <PacingSliderDemo />
+
+State:
+- pacingSpeed: 'slow' | 'medium' | 'fast'
+- currentContent: number
+- contentItems: array
+
+Demo:
+Show 5 simple facts that advance based on pacing:
+- Slow: 10 seconds per item
+- Medium: 6 seconds per item  
+- Fast: 3 seconds per item
+
+Visual:
+- Progress bar showing time remaining
+- Pause button (always available)
+- Skip button (always available)
+- No pressure language
+
+Controls:
+- Slider with 3 positions (Slow/Medium/Fast)
+- Pause/Resume toggle
+- "I'll advance myself" checkbox (disables timer)
+C. Focus Timer (Non-Punitive)
+javascriptComponent: <FocusTimerDemo />
+
+State:
+- sessionLength: number (5, 10, 15, 20, 25 minutes)
+- timeRemaining: number
+- isRunning: boolean
+- completionMessage: string
+
+Demo:
+// For demo purposes, use 30-second mini-session
+- Start timer
+- Show gentle progress (circular or linear)
+- Soft completion cue (haptic + visual)
+
+Visual Design:
+┌─────────────────────────┐
+│                         │
+│      ○○○○○○○○○         │  ← Circular progress
+│      ○       ○          │    (fills clockwise)
+│      ○  8:30 ○          │
+│      ○       ○          │
+│      ○○○○○○○○○         │
+│                         │
+│  [  Pause  ]  [  Stop  ]│
+│                         │
+└─────────────────────────┘
+
+Completion Feedback:
+- Haptic: Single gentle pulse (200ms)
+- Visual: Soft green glow
+- Message: "Great focus! Take a break." (no achievement pressure)
+
+Controls:
+- Session length selector
+- Reminder type: None / Vibrate / Visual / Both
+- Completion sound: On / Off
+D. Interrupt Blocker
+javascriptComponent: <InterruptBlockerDemo />
+
+State:
+- blockMode: boolean
+- blockedNotifications: array
+- duration: number (minutes)
+
+Demo:
+Simulate a notification appearing, then show how it's suppressed:
+"🔔 Notification blocked while you focus"
+
+Visual:
+- Toggle "Block Mode" on
+- Simulate notification (grayed out box)
+- Show "2 notifications waiting" counter
+- Timer showing block duration
+
+Controls:
+- Toggle block mode
+- Duration slider (15/30/60 min)
+- Allow urgent: Yes / No
+E. Haptic Feedback for Actions
+javascriptComponent: <HapticFeedbackDemo />
+
+Implementation:
+import * as Haptics from 'expo-haptics';
+
+Demo:
+Show 3 buttons with different haptic patterns:
+
+Button 1: Light tap
+Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+
+Button 2: Medium tap
+Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+
+Button 3: Success notification
+Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+
+Visual (for desktop):
+<View style={visualPulse} /> // Brief scale animation
+
+Controls:
+- Pattern selector (Light/Medium/Heavy)
+- Desktop fallback: Visual / Sound / Both
+- Enable/Disable toggle
+F. Micro-Rewards
+javascriptComponent: <MicroRewardsDemo />
+
+State:
+- showAnimation: boolean
+- animationType: 'confetti' | 'checkmark' | 'sparkle'
+- message: string
+
+Demo Task:
+"Tap the button 3 times"
+→ On completion: reward animation + message
+
+Animations:
+1. Confetti (react-native-confetti-cannon)
+2. Checkmark (Animated scale + fade)
+3. Sparkles (particle effect)
+
+Messages (rotate randomly):
+- "You did it!"
+- "Great work!"
+- "Nice!"
+- "Well done!"
+
+Controls:
+- Animation type selector
+- Animation on/off
+- Sound on/off
+- Message style: Encouraging / Neutral / None
+
+2️⃣ Dyslexia Features
+A. Font Switcher
+javascriptComponent: <FontSwitcherDemo />
+
+State:
+- selectedFont: 'system' | 'dyslexic' | 'atkinson' | 'comic'
+- fontSize: number (18-32)
+- letterSpacing: number (0-3)
+- wordSpacing: number (0-10)
+
+Fonts to Include:
+1. System Default (San Francisco / Roboto)
+2. OpenDyslexic (or similar free alternative)
+3. Atkinson Hyperlegible
+4. Comic Sans MS (surprisingly helpful for dyslexia)
+
+Demo Text:
+"The quick brown fox jumps over the lazy dog. 
+This sample text helps you compare fonts. 
+Choose what feels most comfortable to read."
+
+Visual Layout:
+┌─────────────────────────────┐
+│ Font: ● Dyslexic  ○ System  │
+│                             │
+│ ┌─────────────────────────┐ │
+│ │ The quick brown fox...  │ │  ← Live preview
+│ │ ...                     │ │
+│ └─────────────────────────┘ │
+│                             │
+│ Size:     [──●────] 24px    │
+│ Spacing:  [───●───] 1.5px   │
+│                             │
+└─────────────────────────────┘
+
+Controls:
+- Font selector (radio buttons)
+- Font size slider (18-32px)
+- Letter spacing slider (0-3px)
+- Word spacing slider (0-10px)
+B. Line & Letter Spacing
+javascriptComponent: <SpacingAdjusterDemo />
+
+State:
+- lineHeight: number (1.2-2.5)
+- letterSpacing: number (0-5)
+
+Demo:
+Two paragraphs side-by-side:
+- Left: Default spacing
+- Right: Adjusted spacing (live updates)
+
+Metrics:
+- Optional: Track reading time (start/stop button)
+- Self-report: "This feels: Easier / Harder / Same"
+
+Controls:
+- Line height slider (visual labels: Tight/Normal/Loose)
+- Letter spacing slider (0-5px)
+- Reset to default button
+C. Syllable Highlighting
+javascriptComponent: <SyllableHighlightDemo />
+
+Implementation:
+Use syllable library or manual splitting
+
+Example:
+"understanding" → "un·der·stand·ing"
+
+Demo Text:
+const text = "Understanding syllables makes reading easier";
+
+Render:
+un·der·stand·ing syl·la·bles makes read·ing eas·i·er
+
+Visual Options:
+1. Dot separator: un·der·stand·ing
+2. Color alternating: un|der|stand|ing
+3. Hyphen: un-der-stand-ing
+
+Controls:
+- Toggle on/off
+- Separator style selector
+- Color alternating on/off
+D. Word-by-Word TTS with Highlight
+javascriptComponent: <TTSHighlightDemo />
+
+Implementation:
+import * as Speech from 'expo-speech';
+
+Demo Text:
+"This is a sample sentence. Each word will light up as it's read aloud."
+
+Logic:
+const words = text.split(' ');
+words.forEach((word, index) => {
+  setTimeout(() => {
+    setHighlightedIndex(index);
+    Speech.speak(word, {
+      rate: ttsSpeed,
+      onDone: () => setHighlightedIndex(index + 1)
+    });
+  }, index * wordDelay);
+});
+
+Visual:
+This [is] a sample sentence...
+     ↑ highlighted word (yellow background)
+
+Controls:
+- Speed slider (0.5x - 1.5x)
+- Play / Pause / Stop
+- Continuous vs Step-by-step mode
+- Highlight color picker
+E. Reading Ruler & Mask
+javascriptComponent: <ReadingRulerDemo />
+
+State:
+- rulerHeight: number (50-200px)
+- rulerOpacity: number (0.3-0.8)
+- rulerPosition: number (Y coordinate)
+
+Demo:
+Long paragraph with draggable ruler overlay
+
+Visual:
+┌───────────────────────────┐
+│ Text above ruler (dimmed) │
+├═══════════════════════════┤ ← Ruler (draggable)
+│ Highlighted text here     │
+├═══════════════════════════┤
+│ Text below ruler (dimmed) │
+└───────────────────────────┘
+
+Implementation:
+<PanGestureHandler>
+  <View style={{
+    position: 'absolute',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    height: rulerHeight,
+    top: rulerPosition
+  }} />
+</PanGestureHandler>
+
+Controls:
+- Ruler height slider
+- Opacity slider
+- Dim surrounding text: Yes / No
+- Ruler color picker
+F. Dyslexic Mode Preset
+javascriptComponent: <DyslexicPresetDemo />
+
+One-Tap Activation:
+const dyslexicPreset = {
+  font: 'OpenDyslexic',
+  fontSize: 22,
+  lineHeight: 2.0,
+  letterSpacing: 2,
+  ttsEnabled: true,
+  syllableHighlight: true,
+  rulerEnabled: false
+};
+
+Demo:
+Show before/after comparison when preset is toggled
+
+Button:
+[  ✨ Apply Dyslexic Mode  ]
+
+After activation:
+[  ✓ Dyslexic Mode Active  ]
+[  Customize →  ]
+
+3️⃣ Autism Features
+A. Transition Preview
+javascriptComponent: <TransitionPreviewDemo />
+
+State:
+- previewEnabled: boolean
+- previewDelay: number (1-5 seconds)
+
+Demo:
+Show a navigation action with preview banner:
+
+Before navigation:
+┌─────────────────────────────┐
+│ ⓘ Next: Settings Screen     │
+│   You can change colors     │
+└─────────────────────────────┘
+[Wait 2 seconds]
+→ Navigate to Settings
+
+Visual:
+- Soft blue banner (not alarming)
+- Icon showing destination
+- Brief description
+- Countdown (optional)
+
+Controls:
+- Enable/Disable preview
+- Preview delay (1-5 sec)
+- Show countdown: Yes / No
+B. Strict Consistency Mode
+javascriptComponent: <ConsistencyModeDemo />
+
+State:
+- lockLayout: boolean
+- lockNavigation: boolean
+- lockColors: boolean
+
+Demo:
+Show two screens:
+1. Normal mode (elements can shift)
+2. Locked mode (everything stays put)
+
+Visual comparison:
+Before: Navigation slides in from bottom
+After: Navigation always visible at same position
+
+Controls:
+- Lock header position
+- Lock navigation position
+- Prevent rearrangement
+- Disable dynamic layouts
+C. Animation Intensity Slider
+javascriptComponent: <AnimationIntensityDemo />
+
+State:
+- intensity: 'none' | 'minimal' | 'reduced' | 'normal'
+
+Demo:
+Button that shows different transition styles:
+
+None: Instant (0ms)
+Minimal: Fade only (200ms)
+Reduced: Slow fade (400ms)
+Normal: Full animation (300ms + spring)
+
+Visual:
+[Sample Button] → Tap repeatedly to see animation
+
+Controls:
+- Slider with 4 positions
+- Live preview on sample elements
+- Respect system preference toggle
+D. Explicit Change Logs
+javascriptComponent: <ChangeLogDemo />
+
+State:
+- showChangeLogs: boolean
+- verbosity: 'brief' | 'detailed'
+
+Demo:
+Toggle a setting and show the log:
+
+"Changed text size to Large because you moved the slider"
+
+Log Styles:
+Brief: "Text size → Large"
+Detailed: "Changed text size to Large because you moved the slider to the right"
+
+Visual:
+<Toast position="bottom">
+  Changed {setting} to {value} because {reason}
+</Toast>
+
+Controls:
+- Enable change logs
+- Verbosity selector
+- Auto-dismiss after: 3s / 5s / Manual
+E. Haptic Confirmation Patterns
+javascriptComponent: <HapticPatternsDemo />
+
+Patterns:
+1. Single tap: Short pulse (50ms)
+2. Double tap: Two pulses (50ms, gap, 50ms)
+3. Success: Medium-short-medium (triple)
+4. Error: Long single (300ms)
+
+Demo:
+4 buttons, each with different pattern
+
+Button 1: "Action" → Single tap
+Button 2: "Confirm" → Double tap
+Button 3: "Success" → Triple
+Button 4: "Alert" → Long
+
+Desktop Fallback:
+- Visual flash (green checkmark)
+- Caption text ("Confirmed!")
+- Optional sound
+
+Controls:
+- Pattern selector
+- Test each pattern button
+- Desktop fallback: Visual / Sound / Both
+F. Predictable Keyboard Navigation
+javascriptComponent: <KeyboardNavDemo />
+
+State:
+- showFocusOutlines: boolean
+- focusOrder: array
+
+Demo:
+Form with 5 elements showing Tab order:
+
+[1: Name Input]
+   ↓
+[2: Email Input]
+   ↓
+[3: Submit Button]
+   ↓
+[4: Cancel Button]
+   ↓
+[5: Back to top]
+
+Visual:
+- Large focus outlines (3px solid blue)
+- Numbers showing tab order
+- Skip link at top
+
+Implementation:
+<View accessible={true} accessibilityLabel="Input 1">
+  <TextInput 
+    onFocus={() => setFocusedElement(1)}
+    style={focusedElement === 1 ? focusStyle : normalStyle}
+  />
+</View>
+
+Controls:
+- Show/hide focus outlines
+- Focus outline thickness (2-5px)
+- Focus outline color picker
+
+4️⃣ Sensory-Sensitive Features
+A. Reduce Motion (Strict)
+javascriptComponent: <ReduceMotionDemo />
+
+State:
+- motionLevel: 'none' | 'minimal' | 'normal'
+
+Demo:
+Card with image that normally has parallax:
+
+None: Static image
+Minimal: Subtle fade only
+Normal: Full parallax + transitions
+
+Visual Comparison:
+Show 3 versions side-by-side or toggle between them
+
+Implementation:
+const shouldAnimate = motionLevel !== 'none';
+const animationDuration = motionLevel === 'minimal' ? 200 : 300;
+
+<Animated.View 
+  style={{
+    transform: shouldAnimate ? [{ translateY: scrollY }] : []
+  }}
+/>
+
+Controls:
+- Radio buttons: None / Minimal / Normal
+- Respect system preference toggle
+- Apply to: Transitions / Scrolling / Both
+B. Color Temperature & Contrast
+javascriptComponent: <ColorControlDemo />
+
+State:
+- temperature: 'cool' | 'neutral' | 'warm'
+- contrastLevel: 'normal' | 'high' | 'maximum'
+- saturation: number (0-100)
+
+Demo:
+Sample card showing all changes in real-time
+
+Color Temperatures:
+Cool: Blue tint (#F0F8FF background)
+Neutral: Pure grays
+Warm: Sepia/amber (#FFF8DC background)
+
+Contrast Levels:
+Normal: 4.5:1
+High: 7:1
+Maximum: 10:1 + bold text
+
+Visual:
+┌──────────────────────────┐
+│  Sample Content          │  ← Live preview
+│  With adjustable colors  │
+│                          │
+│  Temperature: ● Warm     │
+│  Contrast: ● High        │
+│  Saturation: [───●──] 60%│
+└──────────────────────────┘
+
+Controls:
+- Temperature radio buttons
+- Contrast radio buttons
+- Saturation slider (0-100%)
+- Reset to defaults button
+C. Sound Control / EQ
+javascriptComponent: <SoundControlDemo />
+
+State:
+- masterVolume: number (0-100)
+- uiSoundsEnabled: boolean
+- eqPreset: 'soft' | 'neutral' | 'off'
+
+Demo Sounds:
+1. Button tap (high frequency)
+2. Success chime (medium)
+3. Notification (low)
+
+EQ Presets:
+Soft: Low-pass filter (removes sharp frequencies)
+Neutral: No filtering
+Off: All sounds muted
+
+Implementation:
+import { Audio } from 'expo-av';
+
+const sound = new Audio.Sound();
+await sound.loadAsync(require('./tap.mp3'));
+await sound.setVolumeAsync(masterVolume / 100);
+if (eqPreset === 'soft') {
+  // Apply low-pass filter (iOS/Android native)
+}
+
+Visual:
+[🔊 Button Tap] → Play sample
+Volume: [────●───] 60%
+
+Controls:
+- Master volume slider
+- UI sounds toggle
+- EQ preset selector
+- Test sound buttons
+D. Visual Intensity Filter
+javascriptComponent: <VisualIntensityDemo />
+
+State:
+- filterType: 'none' | 'blur' | 'desaturate' | 'both'
+- intensity: number (0-100)
+
+Demo:
+Complex colorful image with adjustable filter
+
+Filters:
+Blur: Soften sharp edges (blur(2px))
+Desaturate: Reduce color saturation (grayscale(50%))
+Both: Combined effect
+
+Visual:
+┌──────────────────────────┐
+│  [Complex Image]         │
+│  ↓ with filter overlay   │
+│                          │
+│  Filter: ● Desaturate    │
+│  Intensity: [──●───] 40% │
+└──────────────────────────┘
+
+Implementation:
+<View style={{
+  filter: filterType === 'blur' 
+    ? `blur(${intensity / 20}px)` 
+    : `grayscale(${intensity}%)`
+}} />
+
+// React Native uses opacity/tint instead:
+<Image 
+  style={{
+    opacity: 1 - (intensity / 200)
+  }}
+  blurRadius={filterType === 'blur' ? intensity / 10 : 0}
+/>
+
+Controls:
+- Filter type selector
+- Intensity slider
+- Apply to: Images / Everything
+- Reset button
+E. Vibration Patterns (Gentle)
+javascriptComponent: <VibrationPatternsDemo />
+
+Patterns:
+Gentle: [100]
+Double Gentle: [100, 50, 100]
+Triple Tap: [50, 30, 50, 30, 50]
+Wave: [100, 50, 150, 50, 200]
+
+Demo:
+4 buttons to test each pattern
+
+Implementation:
+import { Vibration } from 'react-native';
+
+Vibration.vibrate(pattern);
+
+Desktop Fallback:
+Visual pulse animation + optional sound
+
+Controls:
+- Pattern selector
+- Intensity: Gentle only / Allow stronger
+- Test pattern buttons
+- Enable/Disable toggle
+F. Emergency Calm Mode
+javascriptComponent: <EmergencyCalmMode />
+
+Activation:
+[🌙 Calm Mode] button (always accessible)
+
+Changes Applied:
+1. Reduce saturation to 20%
+2. Mute all sounds
+3. Stop all animations
+4. Show breathing guide
+5. Hide non-essential UI
+
+Breathing Guide:
+Visual circle that expands/contracts:
+Inhale (4s) → Hold (2s) → Exhale (6s)
+
+Visual:
+┌─────────────────────────┐
+│                         │
+│        ◯                │  ← Breathing circle
+│      ◯   ◯              │    (animated)
+│        ◯                │
+│                         │
+│   Breathe in... (4s)    │
+│                         │
+│   [Exit Calm Mode]      │
+└─────────────────────────┘
+
+Important Note:
+Display disclaimer: "This is a UI tool, not therapy. 
+If you need support, please contact a professional."
+
+Controls:
+- One-tap activation
+- Breathing pace: Slow / Medium / Fast
+- Auto-exit after: 2min / 5min / Manual
+- Desktop: Full-screen overlay
+
+🧪 Universal Demo Components
+A/B Comparison Component
+jsx<ABCompare
+  before={<NormalView />}
+  after={<ModifiedView />}
+  labels={["Before", "After"]}
+/>
+
+Visual:
+┌────────┬────────┐
+│ Before │ After  │
+├────────┼────────┤
+│ [View] │ [View] │
+└────────┴────────┘
+
+Or vertical on mobile:
+┌────────────┐
+│   Before   │
+│   [View]   │
+├────────────┤
+│   After    │
+│   [View]   │
+└────────────┘
+Quick Feedback Component
+jsx<QuickFeedback
+  question="How comfortable is this?"
+  onRate={(rating) => saveRating(rating)}
+  allowComment={true}
+/>
+
+Visual:
+How comfortable is this?
+
+☆  ☆  ☆  ☆  ☆  (tap to rate)
+
+Optional: [Add comment...]
+
+Implementation:
+const [rating, setRating] = useState(0);
+const stars = [1,2,3,4,5].map(num => (
+  <TouchableOpacity 
+    key={num}
+    style={{width: 60, height: 60}}
+    onPress={() => setRating(num)}
+  >
+    <Text style={{fontSize: 48}}>
+      {num <= rating ? '★' : '☆'}
+    </Text>
+  </TouchableOpacity>
+));
+Metrics Snapshot Component
+jsx<MetricsSnapshot
+  readingTime={32} // seconds
+  completionTime={45}
+  comfortRating={4}
+  showDetails={false}
+/>
+
+Visual:
+┌─────────────────────────┐
+│ 📊 Your Results         │
+│                         │
+│ Reading Time: 32s       │
+│ Task Time: 45s          │
+│ Comfort: ★★★★☆         │
+│                         │
+│ [View Details]          │
+└─────────────────────────┘
+
+Storage:
+localStorage: {
+  feature_name: {
+    ratings: [4, 5, 4],
+    avgRating: 4.3,
+    timesUsed: 3,
+    lastUsed: Date
+  }
+}
+Save Preset Component
+jsx<SavePreset
+  currentSettings={allSettings}
+  onSave={(name, settings) => savePreset(name, settings)}
+/>
+
+Visual:
+┌──────────────────────────┐
+│ Save These Settings?     │
+│                          │
+│ Name: [My Calm Mode___]  │
+│                          │
+│ Included:                │
+│ ✓ Font: Dyslexic        │
+│ ✓ Motion: None          │
+│ ✓ Sound: Off            │
+│ ✓ Contrast: High        │
+│                          │
+│ [  Save Preset  ]        │
+│ [  Cancel  ]             │
+└──────────────────────────┘
+
+Storage:
+presets: [
+  {
+    id: uuid(),
+    name: "My Calm Mode",
+    settings: {...},
+    created: Date,
+    timesUsed: 0
+  }
+]
+
+💾 Data Structure
+User Experiment Data (AsyncStorage)
+javascriptconst experimentData = {
+  // Individual feature ratings
+  features: {
+    oneTaskReveal: {
+      tried: true,
+      rating: 4,
+      settings: { revealMode: 'fade', autoAdvance: false },
+      lastTried: '2026-02-10T10:30:00Z',
+      trialCount: 3
+    },
+    fontSwitcher: {
+      tried: true,
+      rating: 5,
+      settings: { font: 'dyslexic', size: 24 },
+      lastTried: '2026-02-10T11:15:00Z',
+      trialCount: 2
+    },
+    // ... other features
+  },
+  
+  // Saved presets
+  presets: [
+    {
+      id: 'preset-1',
+      name: 'My Study Mode',
+      settings: {
+        font: 'dyslexic',
+        fontSize: 22,
+        motion: 'none',
+        sounds: false,
+        contrast: 'high'
+      },
+      created: '2026-02-10T12:00:00Z',
+      timesActivated: 5,
+      avgComfort: 4.2
+    }
+  ],
+  
+  // Current active preset
+  activePreset: 'preset-1' | null,
+  
+  // Recommendations (auto-generated)
+  recommendations: {
+    suggested: ['reduceMotion', 'highContrast'],
+    based on: 'ratings > 4',
+    lastUpdated: Date
+  }
+}
+```
+
+---
+
+## 📂 New File Structure
+```
+/NeuroNest-Elder
+├── src/
+│   ├── screens/
+│   │   ├── FeatureLabScreen.js           ← NEW
+│   │   ├── FeatureDemoScreen.js          ← NEW
+│   │   └── PresetManagerScreen.js        ← NEW
+│   │
+│   ├── components/
+│   │   ├── lab/
+│   │   │   ├── FeatureCard.js            ← NEW
+│   │   │   ├── ABCompare.js              ← NEW
+│   │   │   ├── QuickFeedback.js          ← NEW
+│   │   │   ├── MetricsSnapshot.js        ← NEW
+│   │   │   └── SavePreset.js             ← NEW
+│   │   │
+│   │   ├── demos/
+│   │   │   ├── adhd/
+│   │   │   │   ├── OneTaskRevealDemo.js
+│   │   │   │   ├── PacingSliderDemo.js
+│   │   │   │   ├── FocusTimerDemo.js
+│   │   │   │   ├── InterruptBlockerDemo.js
+│   │   │   │   ├── HapticFeedbackDemo.js
+│   │   │   │   └── MicroRewardsDemo.js
+│   │   │   │
+│   │   │   ├── dyslexia/
+│   │   │   │   ├── FontSwitcherDemo.js
+│   │   │   │   ├── SpacingAdjusterDemo.js
+│   │   │   │   ├── SyllableHighlightDemo.js
+│   │   │   │   ├── TTSHighlightDemo.js
+│   │   │   │   ├── ReadingRulerDemo.js
+│   │   │   │   └── DyslexicPresetDemo.js
+│   │   │   │
+│   │   │   ├── autism/
+│   │   │   │   ├── TransitionPreviewDemo.js
+│   │   │   │   ├── ConsistencyModeDemo.js
+│   │   │   │   ├── AnimationIntensityDemo.js
+│   │   │   │   ├── ChangeLogDemo.js
+│   │   │   │   ├── HapticPatternsDemo.js
+│   │   │   │   └── KeyboardNavDemo.js
+│   │   │   │
+│   │   │   └── sensory/
+│   │   │       ├── ReduceMotionDemo.js
+│   │   │       ├── ColorControlDemo.js
+│   │   │       ├── SoundControlDemo.js
+│   │   │       ├── VisualIntensityDemo.js
+│   │   │       ├── VibrationPatternsDemo.js
+│   │   │       └── EmergencyCalmMode.js
+│   │   │
+│   │   └── common/
+│   │       ├── StarRating.js
+│   │       ├── LargeToggle.js
+│   │       └── RadioButtonGroup.js
+│   │
+│   ├── utils/
+│   │   ├── experimentTracking.js         ← NEW
+│   │   ├── presetManager.js              ← NEW
+│   │   ├── recommendationEngine.js       ← NEW
+│   │   └── haptics.js                    ← NEW
+│   │
+│   └── data/
+│       ├── featureDescriptions.json      ← NEW
+│       └── demoContent.json              ← NEW
+
+🎯 Feature Lab Home Screen Implementation
+jsx// FeatureLabScreen.js
+
+import React, { useState } from 'react';
+import { ScrollView, View, Text } from 'react-native';
+import FeatureCard from '../components/lab/FeatureCard';
+import { featureList } from '../data/featureDescriptions';
+
+export default function FeatureLabScreen({ navigation }) {
+  const [userRatings, setUserRatings] = useState({});
+
+  const categories = [
+    { name: 'ADHD', emoji: '🎯', color: '#FF9800' },
+    { name: 'Dyslexia', emoji: '📖', color: '#2196F3' },
+    { name: 'Autism', emoji: '🧩', color: '#9C27B0' },
+    { name: 'Sensory', emoji: '🌿', color: '#4CAF50' }
+  ];
+
+  return (
+    <ScrollView style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.title}>🧪 Feature Lab</Text>
+        <Text style={styles.subtitle}>
+          Discover what works for you
+        </Text>
+      </View>
+
+      {/* Progress Summary */}
+      <View style={styles.progress}>
+        <Text style={styles.progressText}>
+          You've tried {Object.keys(userRatings).length} features
+        </Text>
+      </View>
+
+      {/* Feature Categories */}
+      {categories.map(category => (
+        <View key={category.name} style={styles.section}>
+          <View style={[styles.categoryHeader, { borderLeftColor: category.color }]}>
+            <Text style={styles.categoryEmoji}>{category.emoji}</Text>
+            <Text style={styles.categoryName}>{category.name}</Text>
+          </View>
+
+          {featureList
+            .filter(f => f.category === category.name)
+            .map(feature => (
+              <FeatureCard
+                key={feature.id}
+                {...feature}
+                rating={userRatings[feature.id] || 0}
+                onPress={() => navigation.navigate('FeatureDemo', { 
+                  featureId: feature.id 
+                })}
+              />
+            ))
+          }
+        </View>
+      ))}
+
+      {/* Preset Management */}
+      <TouchableOpacity
+        style={styles.presetButton}
+        onPress={() => navigation.navigate('PresetManager')}
+      >
+        <Text style={styles.presetButtonText}>
+          💾 My Saved Presets
+        </Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FEFEFE',
+  },
+  header: {
+    padding: 24,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#212121',
+  },
+  subtitle: {
+    fontSize: 20,
+    color: '#666666',
+    marginTop: 8,
+  },
+  progress: {
+    backgroundColor: '#F5F5F5',
+    padding: 20,
+    marginHorizontal: 16,
+    borderRadius: 12,
+    marginBottom: 24,
+  },
+  progressText: {
+    fontSize: 18,
+    color: '#212121',
+    textAlign: 'center',
+  },
+  section: {
+    marginBottom: 32,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderLeftWidth: 6,
+    backgroundColor: '#F8F8F8',
+  },
+  categoryEmoji: {
+    fontSize: 28,
+    marginRight: 12,
+  },
+  categoryName: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#212121',
+  },
+  presetButton: {
+    backgroundColor: '#2E7D32',
+    marginHorizontal: 16,
+    marginVertical: 24,
+    padding: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  presetButtonText: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+});
+
+📋 Feature Descriptions Data
+json// featureDescriptions.json
+
+[
+  {
+    "id": "oneTaskReveal",
+    "category": "ADHD",
+    "icon": "🎯",
+    "title": "One-Task Reveal",
+    "description": "See one step at a time",
+    "longDescription": "Shows content progressively to reduce overwhelm and maintain focus on the current task.",
+    "demoComponent": "OneTaskRevealDemo",
+    "benefits": [
+      "Reduces cognitive overload",
+      "Maintains focus",
+      "Prevents overwhelm"
+    ],
+    "idealFor": ["ADHD", "Anxiety", "Processing difficulties"]
+  },
+  {
+    "id": "fontSwitcher",
+    "category": "Dyslexia",
+    "icon": "📖",
+    "title": "Font Switcher",
+    "description": "Choose comfortable fonts",
+    "longDescription": "Try different fonts designed to improve readability, including dyslexia-friendly options.",
+    "demoComponent": "FontSwitcherDemo",
+    "benefits": [
+      "Improves letter recognition",
+      "Reduces reading fatigue",
+      "Customizable sizing"
+    ],
+    "idealFor": ["Dyslexia", "Visual processing", "Low vision"]
+  },
+  // ... all other features
+]
+
+🚀 Installation & Dependencies
+bash# In Replit Console:
+
+# Haptics
+npx expo install expo-haptics
+
+# Speech/TTS
+npx expo install expo-speech
+
+# Audio (for sound demos)
+npx expo install expo-av
+
+# Animations
+npm install react-native-reanimated
+
+# Optional: Confetti
+npm install react-native-confetti-cannon
+
+# Gesture handling
+npm install react-native-gesture-handler
+
+# Async Storage (already included)
+npx expo install @react-native-async-storage/async-storage
+
+✅ Testing Checklist (Elder + Neurodiverse Friendly)
+Haptics
+
+ All haptic patterns work on mobile
+ Desktop fallbacks are visible
+ Intensity is adjustable
+ Can be fully disabled
+
+Text-to-Speech
+
+ TTS works on all platforms
+ Speed is adjustable
+ Can pause/resume
+ Highlighting syncs correctly
+
+Visual
+
+ All text readable at 18px minimum
+ High contrast mode meets WCAG AAA
+ No motion when reduce-motion enabled
+ Colors distinguishable (not just color-coded)
+
+Interactive
+
+ All touch targets 60x60px minimum
+ Can rate with one tap
+ Can undo all actions
+ No time pressure anywhere
+
+Data
+
+ Ratings save correctly
+ Presets load/save
+ Settings persist across sessions
+ Export/import works
+
+
+📊 Analytics & Recommendations (Privacy-Safe)
+javascript// recommendationEngine.js
+
+export function generateRecommendations(experimentData) {
+  const highRatedFeatures = Object.entries(experimentData.features)
+    .filter(([_, data]) => data.rating >= 4)
+    .map(([id, _]) => id);
+  
+  const recommendations = [];
+  
+  // Pattern detection
+  if (highRatedFeatures.includes('reduceMotion') && 
+      highRatedFeatures.includes('highContrast')) {
+    recommendations.push({
+      type: 'preset',
+      name: 'Calm Focus',
+      features: ['reduceMotion', 'highContrast', 'muteSounds'],
+      reason: 'Based on your preferences for reduced stimulation'
+    });
+  }
+  
+  if (highRatedFeatures.includes('fontSwitcher') &&
+      highRatedFeatures.includes('ttsHighlight')) {
+    recommendations.push({
+      type: 'preset',
+      name: 'Reading Support',
+      features: ['dyslexicFont', 'ttsHighlight', 'lineSpacing'],
+      reason: 'Based on your reading preferences'
+    });
+  }
+  
+  return recommendations;
+}
+
+🎓 Academic Documentation Points
+For HCI Report
+
+Methodology: "Feature Lab employs isolated A/B testing to reduce confounding variables"
+User Control: "Progressive disclosure allows users to experiment without commitment"
+Feedback Loop: "Immediate comfort ratings create actionable personalization data"
+Accessibility: "All demos maintain elder-friendly design (60px touch targets, 18px+ text)"
+Privacy: "All experimentation data stored locally; no telemetry without explicit consent"
+
+For Viva/Presentation
+
+"The Feature Lab transforms accessibility settings from a one-size-fits-all approach into a personalized discovery journey. Each feature is isolated, demonstrated, and rated, allowing users to build custom presets based on actual comfort rather than assumed needs."
+
+Screenshots to Include
+
+Feature Lab home (all categories)
+One feature demo (before/after comparison)
+Rating interface
+Saved presets screen
+A/B comparison view
+Metrics snapshot
+
+
+🔒 Privacy & Ethics
+javascript// MUST include in app
+
+const PRIVACY_NOTICE = `
+Feature Lab Privacy Notice:
+
+✓ All experiments run on your device
+✓ No data sent to servers
+✓ Ratings stored locally only
+✓ Export/delete anytime
+✓ No tracking or analytics
+
+Your experiments, your data, your control.
+`;
+
+// Show on first lab entry
+<Modal visible={firstTimeUser}>
+  <Text>{PRIVACY_NOTICE}</Text>
+  <Button onPress={acceptAndContinue}>I Understand</Button>
+</Modal>

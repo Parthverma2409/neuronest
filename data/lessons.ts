@@ -145,7 +145,7 @@ export const modules: Module[] = [
             id: 'step-1',
             title: 'The Keyboard',
             content: 'When you tap a text area, a keyboard appears. You can type letters one at a time.',
-            iconName: 'keyboard',
+            iconName: 'keypad-outline',
             iconFamily: 'Ionicons',
             type: 'info',
           },

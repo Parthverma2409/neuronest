@@ -8,6 +8,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { PreferencesProvider } from "@/context/PreferencesContext";
 import { ProgressProvider } from "@/context/ProgressContext";
+import { LabProvider } from "@/context/LabContext";
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from "@expo-google-fonts/inter";
 
 SplashScreen.preventAutoHideAsync();
@@ -22,6 +23,8 @@ function RootLayoutNav() {
       <Stack.Screen name="lesson" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="progress" />
+      <Stack.Screen name="lab" />
+      <Stack.Screen name="feature-demo" />
     </Stack>
   );
 }
@@ -49,7 +52,9 @@ export default function RootLayout() {
           <KeyboardProvider>
             <PreferencesProvider>
               <ProgressProvider>
-                <RootLayoutNav />
+                <LabProvider>
+                  <RootLayoutNav />
+                </LabProvider>
               </ProgressProvider>
             </PreferencesProvider>
           </KeyboardProvider>
