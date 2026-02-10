@@ -1,0 +1,536 @@
+Create a React Native (Expo) mobile application that combines neurodiverse accessibility principles with elder-friendly design. The app teaches basic digital literacy and learning skills through an adaptive, customizable interface that respects cognitive differences and age-related accessibility needs.
+
+🛠️ Technical Stack
+Framework: React Native (Expo SDK 50+)
+Language: JavaScript/TypeScript
+State Management: React Context API + AsyncStorage
+Testing: Expo Go app
+UI Components: Custom components (large, touch-friendly)
+Navigation: React Navigation (Stack Navigator)
+Storage: AsyncStorage (for user preferences)
+Accessibility: React Native Accessibility APIs
+Text-to-Speech: expo-speech
+
+🎨 Elder-Friendly Design Specifications
+Visual Design Rules
+
+Font Size: Minimum 18px base, 24px for headings, 16px minimum for all text
+Touch Targets: Minimum 60x60px (preferably 80x80px)
+Contrast: WCAG AAA compliance (7:1 ratio minimum)
+Spacing: Generous padding (20-30px between elements)
+Colors: High contrast, avoid red/green combinations
+Icons: Large (40x40px minimum) with text labels always visible
+
+Typography
+javascriptPrimary Font: System default (SF Pro / Roboto)
+Fallback Dyslexia Font: OpenDyslexic or Atkinson Hyperlegible
+Line Height: 1.6-1.8
+Letter Spacing: 0.5-1px
+No italics (harder to read)
+Bold for emphasis only
+```
+
+---
+
+## 📱 App Structure & Screens
+
+### 1. **Welcome Screen**
+```
+Purpose: First-time user introduction
+Elements:
+- Large app logo/icon (120x120px)
+- App name in 32px font
+- Simple tagline: "Learn at your own pace"
+- Two large buttons:
+  • "Start Learning" (Primary - Green)
+  • "Customize Settings" (Secondary - Blue)
+- Bottom text: "Made for comfortable learning"
+
+Design:
+- White/cream background
+- Single-column layout
+- Maximum 3 elements on screen
+- No animations on first load
+```
+
+### 2. **Onboarding Flow** (3 screens max)
+```
+Screen 1: "Choose Your Style"
+- Card selection (large cards, one per row)
+  • Large Text & Buttons
+  • High Contrast Colors
+  • Calm & Simple Design
+- Skip button (top right)
+
+Screen 2: "How Would You Like to Learn?"
+- Radio buttons (large, 80x80px touch area)
+  • Read text
+  • Listen to audio
+  • Both together
+- Back/Next buttons (bottom)
+
+Screen 3: "You're All Set!"
+- Confirmation message
+- Preview of their settings
+- "Start Learning" button
+```
+
+### 3. **Home Dashboard**
+```
+Layout:
+┌─────────────────────────┐
+│   👋 Welcome Back!       │
+│                         │
+│   ━━━━━━━━━ 30%       │  ← Progress
+│                         │
+│   📚 Continue Learning  │  ← Big button
+│                         │
+│   ⚙️  Settings          │  ← Big button
+│                         │
+│   📊 Your Progress      │  ← Big button
+│                         │
+└─────────────────────────┘
+
+Features:
+- Greeting with time of day
+- Simple progress bar (no numbers if overwhelming)
+- 3 maximum action buttons
+- Bottom navigation (if needed): Home | Learn | Settings
+```
+
+### 4. **Learning Module Selection**
+```
+Categories (Vertical list, one per screen width):
+
+┌──────────────────────────────┐
+│  📱 Using Your Phone         │
+│  5 lessons • 15 minutes      │
+└──────────────────────────────┘
+
+┌──────────────────────────────┐
+│  🌐 Internet Basics          │
+│  4 lessons • 12 minutes      │
+└──────────────────────────────┘
+
+┌──────────────────────────────┐
+│  🔒 Staying Safe Online      │
+│  3 lessons • 10 minutes      │
+└──────────────────────────────┘
+
+Each card:
+- 100% width, 140px height
+- Large icon (left, 60x60px)
+- Title (24px bold)
+- Subtitle (18px, light gray)
+- Tap anywhere to open
+```
+
+### 5. **Lesson Screen** (CORE FEATURE)
+```
+Focus Mode Layout:
+
+┌─────────────────────────┐
+│  [< Back]        [≡]    │  ← Nav (60px height)
+├─────────────────────────┤
+│                         │
+│   🖼️                    │  ← Visual (200x200px)
+│   [Icon/Image]          │
+│                         │
+│   What is a Button?     │  ← Title (28px)
+│                         │
+│   A button lets you     │  ← Content (22px)
+│   do something when     │
+│   you press it.         │
+│                         │
+│                         │
+├─────────────────────────┤
+│   [    Next →    ]      │  ← Action (80px height)
+└─────────────────────────┘
+
+Rules:
+- ONE concept per screen
+- Maximum 2 sentences of text (30 words)
+- Large central visual
+- No sidebars
+- No pop-ups
+- Clear single action button
+- Progress dots (bottom, subtle)
+```
+
+### 6. **Accessibility Control Center**
+```
+Access: Floating button (bottom-right) or Settings screen
+
+Panel Contents (Large toggles, 70px height each):
+
+┌─────────────────────────────────┐
+│ 🔤 Large Text            [  ON] │
+│ 🎨 High Contrast         [ OFF] │
+│ 🌙 Dark Mode             [ OFF] │
+│ 🎥 Reduce Motion         [  ON] │
+│ 🔊 Read Aloud            [ OFF] │
+│ ⏱️ Extra Time            [  ON] │
+└─────────────────────────────────┘
+
+Bottom:
+- "Save Changes" button (green, full width)
+- "Reset to Default" (text link, gray)
+```
+
+### 7. **Progress Screen**
+```
+Layout:
+- Header: "Your Learning Journey"
+- Visual progress (pie chart or simple bar)
+- Milestones (large cards):
+  
+  ┌─────────────────────────┐
+  │  ✅ Completed            │
+  │  Using Buttons          │
+  │  Yesterday              │
+  └─────────────────────────┘
+  
+  ┌─────────────────────────┐
+  │  ⏳ In Progress          │
+  │  Understanding Icons    │
+  │  30% complete           │
+  └─────────────────────────┘
+
+- No leaderboards
+- No pressure language
+- Positive reinforcement only
+
+🧩 Core Features Implementation
+A. Persistent Preferences System
+javascript// Store in AsyncStorage
+{
+  textSize: 'large' | 'extra-large',
+  contrast: 'normal' | 'high',
+  theme: 'light' | 'dark' | 'sepia',
+  reduceMotion: boolean,
+  textToSpeech: boolean,
+  readingPace: 'slow' | 'normal' | 'fast',
+  dyslexiaFont: boolean
+}
+
+// Apply globally via Context
+- Load on app start
+- Apply to all screens
+- Update in real-time
+- Persist across sessions
+B. Focus Mode Logic
+javascriptWhen Focus Mode enabled:
+- Hide bottom navigation
+- Remove all non-essential UI
+- One lesson card at a time
+- Disable gestures except Next/Back
+- Mute colors (reduce saturation by 40%)
+- Increase spacing by 1.5x
+- Show soft encouragement every 3 lessons
+C. Text-to-Speech Integration
+javascriptimport * as Speech from 'expo-speech';
+
+Features:
+- Automatic TTS for lesson content
+- Adjustable speed (0.75x - 1.25x)
+- Pause/Resume controls
+- Visual highlight of spoken text
+- Option to repeat
+- No robotic voice (use high-quality)
+D. Content Block Components
+javascriptComponents to build:
+
+1. VisualCard
+   - Image/Icon (square, centered)
+   - Caption (below, optional)
+   - Touch-friendly (no swipe gestures)
+
+2. SimpleText
+   - Max 2 sentences
+   - Large font
+   - High line-height
+   - Auto-adjust based on user settings
+
+3. TryItInteraction
+   - Single interactive element
+   - Clear instruction
+   - Immediate feedback
+   - Undo option always available
+
+4. CompletionFeedback
+   - Green checkmark (large)
+   - Positive message
+   - No time pressure
+   - "Continue" button
+```
+
+---
+
+## 📚 Sample Learning Content (Digital Literacy)
+
+### Module 1: Phone Basics
+```
+Lesson 1: What is a Button?
+- Screen 1: Visual of button + "A button does an action"
+- Screen 2: Try It → Press the button
+- Screen 3: Success feedback
+
+Lesson 2: Understanding Icons
+- Screen 1: Show home icon + "This takes you home"
+- Screen 2: Show settings icon + "This opens settings"
+- Screen 3: Quiz: Which icon is home? (2 choices)
+
+Lesson 3: Scrolling Safely
+- Screen 1: "Scrolling shows more content"
+- Screen 2: Interactive scroll demo
+- Screen 3: Practice activity
+```
+
+### Module 2: Internet Safety
+```
+Lesson 1: What is a Password?
+- Screen 1: Visual + "A password keeps you safe"
+- Screen 2: Example of strong password (visual)
+- Screen 3: Do's and Don'ts (2 items each)
+
+Lesson 2: Recognizing Safe Links
+- Screen 1: Green checkmark vs red X
+- Screen 2: Example safe link
+- Screen 3: Example unsafe link
+
+🎨 Color Palette (Elder-Friendly)
+javascript// Light Mode (Default)
+const colors = {
+  background: '#FEFEFE',      // Soft white
+  surface: '#F5F5F5',         // Light gray
+  primary: '#2E7D32',         // Green (buttons)
+  secondary: '#1976D2',       // Blue (links)
+  text: '#212121',            // Near black
+  textLight: '#666666',       // Gray
+  success: '#4CAF50',         // Success green
+  border: '#DDDDDD',          // Soft border
+  warning: '#FFA000',         // Amber (not red)
+}
+
+// High Contrast Mode
+const colorsHighContrast = {
+  background: '#FFFFFF',
+  text: '#000000',
+  primary: '#005A00',         // Darker green
+  border: '#000000',
+}
+
+// Dark Mode
+const colorsDark = {
+  background: '#1E1E1E',
+  surface: '#2D2D2D',
+  text: '#EFEFEF',
+  primary: '#66BB6A',
+  secondary: '#64B5F6',
+}
+
+// Sepia Mode (Eye comfort)
+const colorsSepia = {
+  background: '#F4ECD8',
+  surface: '#E8D9C0',
+  text: '#5B4636',
+  primary: '#8B6F47',
+}
+
+🔧 Component Specifications
+Large Button Component
+jsx<TouchableOpacity 
+  style={{
+    height: 80,
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 20,
+  }}
+  activeOpacity={0.8}
+  accessibilityLabel="Start Learning"
+  accessibilityHint="Double tap to begin your lesson"
+>
+  <Text style={{
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  }}>
+    Start Learning
+  </Text>
+</TouchableOpacity>
+Settings Toggle Component
+jsx<View style={{flexDirection: 'row', height: 70, alignItems: 'center'}}>
+  <Text style={{fontSize: 22, flex: 1}}>🔤 Large Text</Text>
+  <Switch
+    trackColor={{false: '#ccc', true: colors.primary}}
+    thumbColor='#fff'
+    value={largeText}
+    onValueChange={setLargeText}
+    style={{transform: [{scaleX: 1.5}, {scaleY: 1.5}]}}
+  />
+</View>
+
+⚡ Key Technical Requirements
+1. Accessibility API Usage
+javascriptimport { AccessibilityInfo } from 'react-native';
+
+// Detect system settings
+AccessibilityInfo.isScreenReaderEnabled()
+AccessibilityInfo.isBoldTextEnabled()
+AccessibilityInfo.isReduceMotionEnabled()
+
+// Apply to all touchables
+accessibilityLabel="..."
+accessibilityHint="..."
+accessibilityRole="button"
+2. Responsive Font Scaling
+javascriptimport { Platform, PixelRatio } from 'react-native';
+
+const scaleFontSize = (size) => {
+  const scale = settings.textSize === 'large' ? 1.2 : 1.5;
+  return size * scale;
+};
+3. Motion Reduction
+javascript// Disable all animations when reduceMotion = true
+const animationConfig = settings.reduceMotion 
+  ? { duration: 0 } 
+  : { duration: 300, easing: Easing.ease };
+4. Offline Support
+javascript// Cache lesson content
+// Store progress locally
+// Sync when online (optional)
+```
+
+---
+
+## 📋 File Structure
+```
+/NeuroNest-Elder
+├── App.js
+├── app.json
+├── package.json
+├── assets/
+│   ├── icon.png
+│   ├── splash.png
+│   └── icons/ (lesson icons)
+├── src/
+│   ├── components/
+│   │   ├── LargeButton.js
+│   │   ├── VisualCard.js
+│   │   ├── SimpleText.js
+│   │   ├── SettingsToggle.js
+│   │   └── ProgressDots.js
+│   ├── screens/
+│   │   ├── WelcomeScreen.js
+│   │   ├── OnboardingScreen.js
+│   │   ├── HomeScreen.js
+│   │   ├── ModuleListScreen.js
+│   │   ├── LessonScreen.js
+│   │   ├── SettingsScreen.js
+│   │   └── ProgressScreen.js
+│   ├── context/
+│   │   └── SettingsContext.js
+│   ├── data/
+│   │   └── lessons.json
+│   ├── utils/
+│   │   ├── storage.js
+│   │   └── textToSpeech.js
+│   └── theme/
+│       └── colors.js
+
+🎯 Testing Checklist
+Elder-Friendly Tests
+
+ All text readable without glasses at arm's length
+ All buttons pressable with arthritic fingers
+ No accidental taps (proper spacing)
+ No time pressure (auto-advance disabled)
+ Works in bright sunlight (contrast)
+ Works in dim light (not too bright)
+
+Accessibility Tests
+
+ Screen reader compatible
+ High contrast mode functional
+ TTS reads all content accurately
+ All interactive elements have labels
+ No color-only information
+ Focus visible on all elements
+
+UX Tests
+
+ Can complete lesson without help
+ Settings persist after app close
+ No dead ends in navigation
+ Error messages are helpful, not scary
+ Progress saves automatically
+ Undo available for all actions
+
+
+🚀 Replit Setup Instructions
+bash# In Replit Console:
+
+1. Create new Repl → Select "React Native (Expo)"
+
+2. Install dependencies:
+   npx expo install expo-speech
+   npx expo install @react-navigation/native
+   npx expo install @react-navigation/stack
+   npx expo install react-native-screens react-native-safe-area-context
+   npx expo install @react-native-async-storage/async-storage
+
+3. Run:
+   npm start
+
+4. Scan QR code with Expo Go app on phone
+
+5. Test on real device (required for elder-friendly validation)
+```
+
+---
+
+## 💡 HCI Evaluation Points
+
+**Cognitive Load Reduction**
+- One task per screen ✓
+- Minimal visual clutter ✓
+- Clear affordances ✓
+
+**Universal Design**
+- Works for ages 60-90 ✓
+- Works for neurodiverse users ✓
+- Customizable to individual needs ✓
+
+**Emotional Design**
+- No negative feedback ✓
+- Encouragement without pressure ✓
+- Calming color palette ✓
+
+**User Control**
+- All settings reversible ✓
+- No forced tutorials ✓
+- Pace controlled by user ✓
+
+---
+
+## 📝 Documentation to Include
+
+1. **README.md** - Setup + features
+2. **USER_GUIDE.pdf** - Screenshots + how to use
+3. **HCI_REPORT.md** - Design decisions + principles
+4. **TESTING_RESULTS.md** - User feedback (if possible)
+
+---
+
+## 🎓 Academic Justification Template
+```
+"This application addresses the intersection of age-related 
+cognitive decline and neurodiverse accessibility needs through 
+adaptive interface design. By implementing user-controlled 
+customization, reduced cognitive load, and elder-friendly 
+touch targets, the platform demonstrates how HCI principles 
+can create inclusive digital learning experiences for 
+underserved populations."
